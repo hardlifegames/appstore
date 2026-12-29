@@ -2,44 +2,25 @@ name: Validate store catalog
 on:
   push:
     branches: [main]
-    paths:
-      - 'store-data.json'
-      - '.github/workflows/validate-catalog.yml'
   pull_request:
-    paths:
-      - 'store-data.json'
-      - '.github/workflows/validate-catalog.yml'
   workflow_dispatch:
+
 permissions:
   contents: read
+
 jobs:
   validate:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
-      - name: Validate JSON and catalog schema
-        shell: bash
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check site, catalog and media
         run: |
-          set -euo pipefail
-          node <<'NODE'
-          const fs = require('fs');
-          const data = JSON.parse(fs.readFileSync('store-data.json', 'utf8'));
-          if (!data || !Array.isArray(data.products)) throw new Error('store-data.json precisa conter products[]');
-          const ids = new Set();
-          for (const product of data.products) {
-            if (!product.id || !product.name) throw new Error('Produto sem id ou name');
-            if (ids.has(product.id)) throw new Error('ID de produto duplicado: ' + product.id);
-            ids.add(product.id);
-            if (!Array.isArray(product.platforms)) throw new Error('Produto sem platforms[]: ' + product.id);
-            const platformIds = new Set();
-            for (const platform of product.platforms) {
-              if (!platform.id || !platform.label) throw new Error('Plataforma sem id/label: ' + product.id);
-              if (platformIds.has(platform.id)) throw new Error('Plataforma duplicada: ' + product.id + '/' + platform.id);
-              platformIds.add(platform.id);
-              if (!['planned', 'available'].includes(platform.status)) throw new Error('Status inválido: ' + product.id + '/' + platform.id);
-              if (platform.status === 'available' && (!platform.downloadUrl || !/^https:\/\//i.test(platform.downloadUrl))) throw new Error('Plataforma disponível exige URL HTTPS: ' + product.id + '/' + platform.id);
-            }
-          }
-          console.log('Catálogo válido: ' + data.products.length + ' produto(s).');
-          NODE
+          node --check store.js
+          node --check admin/admin.js
+          node --test .github/tests/catalog.test.js
+          node .github/tests/media.js
+          node .github/tests/browser.js

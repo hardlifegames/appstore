@@ -22,7 +22,7 @@ O painel é uma página estática e seu endereço não é uma barreira de autent
 ## Modelo de dados
 Cada produto mantém metadados comuns e uma lista `platforms`. Cada plataforma tem `id`, `label`, `format`, `status` (`planned` ou `available`), `version`, `updatedAt`, `downloadUrl`, `size` e `changelog`.
 
-Um download só aparece ativo quando o status é `available` e existe URL HTTPS válida. Não publique links de exemplo. O workflow de validação bloqueia status incompatível e URLs inválidas.
+Um download só aparece ativo quando o status é `available` e existe URL HTTPS válida. Não publique links de exemplo. O painel valida os dados antes do envio e o workflow sinaliza erros após o envio.
 
 ## Publicação e hospedagem
 - O painel grava os metadados no GitHub; não é necessário alterar o código do site para cadastrar novos produtos.
@@ -42,3 +42,27 @@ Um download só aparece ativo quando o status é `available` e existe URL HTTPS 
 3. Registre versão e URL HTTPS do asset no painel e publique.
 4. Confira o workflow **Validate store catalog** em Actions.
 5. Confira a loja pública depois da atualização do GitHub Pages.
+
+## Controles de publicação e sessão
+
+- Abra o painel diretamente por HTTPS. O formulário fica desativado em frames. O painel só aceita o formato de token refinado. A leitura do catálogo público não comprova permissão de escrita. O GitHub confere a permissão a cada gravação.
+- O painel limpa o campo ao conectar, descarta o token ao sair, ao deixar a página, em resposta 401 e depois de 15 minutos de inatividade. Isso encerra o uso local do token. A revogação é feita no GitHub. Salve seu trabalho antes de sair.
+- A Content Security Policy de cada página limita scripts e estilos a arquivos locais. O painel restringe as conexões à API de conteúdo deste repositório e recusa redirecionamentos.
+- O painel publica com o SHA lido e só substitui o estado local depois do sucesso. Em conflito, copie o rascunho antes de recarregar.
+- O catálogo deve caber em 1.000.000 bytes. O painel, a loja e o CI usam catalog.js. IDs usam letras minúsculas, números, hífen ou sublinhado. Vídeos e downloads exigem HTTPS com nome de domínio, porta padrão e sem credenciais na URL. Verifique a origem e o arquivo de cada download antes de publicá-lo.
+- Mídia de produtos deve estar em assets/products/<id>/ no próprio repositório, via caminho relativo ou URL raw da main. Cada arquivo tem limite de 8 MiB. O painel verifica o formato, decodifica e regrava PNG, JPEG e WebP como imagens estáticas de até 32 megapixels e 8192 pixels por lado. São permitidas 20 capturas por produto. Cada upload é público imediatamente e permanece no histórico mesmo se a edição for cancelada.
+- O CI roda após cada envio à main e em pull requests. Ele confere o catálogo, os arquivos e as assinaturas de formato, executa testes locais e abre a loja e o painel em Chrome com API simulada. O Pages publica independentemente. Um erro no CI não desfaz o envio. A loja usa o catálogo básico quando a validação falha.
+
+## Proteção da branch
+
+O arquivo docs/main-ruleset.json é um modelo para importar em Settings → Rules → Rulesets → New ruleset → Import a ruleset. Confira main, Active, Restrict deletions e Block force pushes. Salve e confira se está ativo. O arquivo sozinho não ativa regras. Essa configuração permite as atualizações diretas do painel e dispensa exceções de administrador.
+
+## Testes
+
+Com Node.js 22 ou superior e Google Chrome no Linux, execute na raiz do repositório completo.
+
+```sh
+node --test .github/tests/catalog.test.js
+node .github/tests/media.js
+node .github/tests/browser.js
+```
