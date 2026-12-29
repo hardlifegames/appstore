@@ -4,7 +4,7 @@
     "slogan": "Apps, jogos e livros em um só lugar.",
     "company": "Hardlife Tec",
     "version": "1.0.0",
-    "updatedAt": "2026-04-27",
+    "updatedAt": "2026-12-29",
     "logo": "./hardlife-store-logo.png"
   },
   "products": [
@@ -228,6 +228,27 @@
           "changelog": []
         }
       ]
+    },
+    {
+      "id": "app-teste",
+      "type": "app",
+      "name": "Hardlife Teste",
+      "category": "Diversão",
+      "slogan": "",
+      "shortDescription": "",
+      "fullDescription": "",
+      "version": "1.0.0",
+      "developer": "Hardlife Tec",
+      "size": "",
+      "tags": [],
+      "features": [],
+      "platforms": [],
+      "updatedAt": "2026-12-29",
+      "status": [
+        "Em breve"
+      ],
+      "screenshots": [],
+      "changelog": []
     }
   ],
   "emptyMessages": {
