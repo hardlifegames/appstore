@@ -23,6 +23,10 @@
      screenshots:['./assets/products/demo/one.png','./assets/products/demo/two.png']}
   ]};
   let mode = 'ok';
+  const endpoint = 'https://api.github.com/repos/hardlifegames/appstore/contents/store-data.json';
+  let stored = btoa(JSON.stringify(catalog)), sha = 'original', writes = 0;
+  const readStored = () => JSON.parse(new TextDecoder().decode(
+    Uint8Array.from(atob(stored), c => c.charCodeAt(0))));
   const requests = [];
   window.fetch = async (url, options) => {
     if (!admin) return Response.json(catalog);
@@ -32,8 +36,20 @@
     requests.push({url,options});
     if (mode === 'expired') return Response.json({}, {status:401});
     if (mode === 'conflict') return Response.json({}, {status:409});
-    if (options.method === 'GET') return Response.json({sha:'original',content:btoa(JSON.stringify(catalog))});
-    return Response.json({content:{sha:'novo'},commit:{sha:'1234567'}});
+    if (options.method === 'GET') {
+      check(url === endpoint + '?ref=main', 'Leitura do catálogo da main');
+      return Response.json({sha,content:stored});
+    }
+    const body = JSON.parse(options.body);
+    check(options.method === 'PUT' && body.branch === 'main', 'Gravação na main');
+    if (url === endpoint) {
+      if (body.sha !== sha) return Response.json({}, {status:409});
+      stored = body.content;
+      sha = 'catalog-' + (++writes);
+    } else {
+      check(url.includes('/assets/products/'), 'Destino de mídia');
+    }
+    return Response.json({content:{sha},commit:{sha:'1234567'}});
   };
   async function storeTest() {
     await until(() => document.querySelector('#productsGrid article'), 'Exibição do catálogo');
@@ -41,6 +57,54 @@
     document.querySelector('#productsGrid [data-details]').click();
     check(document.querySelectorAll('.gallery img').length === 2, 'Galeria');
     check($('modalTitle').textContent === 'Jogo', 'Detalhes');
+  }
+  async function createAndUpdateApp() {
+    const before = readStored().products;
+    const initialWrites = writes;
+    const field = key => $('platforms').querySelector('[data-key="' + key + '"]');
+    const clickAndWait = async (id, message) => {
+      const count = requests.length;
+      $(id).click();
+      await until(() => requests.length === count + 1 && !$(id).disabled &&
+        $('msg').textContent.includes(message), 'Operação do painel: ' + id);
+    };
+    const saveAndReopen = async version => {
+      await clickAndWait('save', 'Publicado');
+      const products = readStored().products;
+      check(products.length === before.length + 1, 'Um único cadastro novo');
+      check(JSON.stringify(products.slice(0, -1)) === JSON.stringify(before), 'Produtos anteriores intactos');
+      const app = products.at(-1);
+      check(app.id === 'app-painel' && app.type === 'app' && app.version === version, 'Versão no catálogo');
+      check(app.platforms.length === 1 && app.platforms[0].version === version, 'Versão da plataforma');
+      await clickAndWait('reload', 'recarregado');
+      const entries = [...$('products').children].filter(b => b.textContent.includes('app-painel'));
+      check(entries.length === 1, 'Cadastro único após recarregar');
+      entries[0].click();
+      check($('id').value === 'app-painel' && $('name').value === 'Aplicativo de verificação', 'Cadastro reaberto');
+      check($('version').value === version && field('version').value === version, 'Versões após recarregar');
+      check($('logo').value === './assets/products/demo/logo.png' &&
+        $('screenshots').value.split('\n').length === 2, 'Imagens preservadas');
+    };
+    $('new').click();
+    $('id').value = 'app-painel';
+    $('name').value = 'Aplicativo de verificação';
+    $('category').value = 'Organização';
+    $('logo').value = './assets/products/demo/logo.png';
+    $('screenshots').value = catalog.products[0].screenshots.join('\n');
+    $('version').value = '1.0.0';
+    $('addPlatform').click();
+    await saveAndReopen('1.0.0');
+    check(field('id').value === 'android' && field('status').value === 'planned', 'Cadastro Android em breve');
+    $('version').value = field('version').value = '1.1.0';
+    $('shortDescription').value = 'Atualização de teste';
+    field('status').value = 'available';
+    field('downloadUrl').value = 'https://example.org/app-1.1.0.apk';
+    field('changelog').value = 'Melhorias na edição';
+    await saveAndReopen('1.1.0');
+    check(writes === initialWrites + 2, 'Uma gravação por operação');
+    check($('shortDescription').value === 'Atualização de teste' && field('changelog').value === 'Melhorias na edição', 'Detalhes da atualização');
+    check(field('status').value === 'available' && field('downloadUrl').value === 'https://example.org/app-1.1.0.apk' &&
+      readStored().products.at(-1).status.includes('Disponível'), 'Download disponível após atualização');
   }
   async function panelTest() {
     const login = async () => {
@@ -77,7 +141,8 @@
     await until(() => $('msg').textContent.includes('Publicado'), 'Publicação simulada');
     const body = JSON.parse(requests.at(-1).options.body);
     check(body.sha === 'original' && body.branch === 'main', 'Versão base');
-    check(JSON.parse(atob(body.content)).products[0].status.includes('Destaque'), 'Preservação do destaque');
+    check(readStored().products[0].status.includes('Destaque'), 'Preservação do destaque');
+    await createAndUpdateApp();
     $('logout').click();
     check(!$('login').classList.contains('hidden'), 'Saída');
     await login();
