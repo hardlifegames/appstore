@@ -80,7 +80,8 @@
           "size": "",
           "changelog": []
         }
-      ]
+      ],
+      "featuredOrder": 1
     },
     {
       "id": "bolso-facil",
@@ -169,6 +170,7 @@
       "size": "Em breve",
       "developer": "Hardlife Tec",
       "status": [
+        "Destaque",
         "Em breve"
       ],
       "screenshots": [],
@@ -227,7 +229,8 @@
           "size": "",
           "changelog": []
         }
-      ]
+      ],
+      "featuredOrder": 3
     },
     {
       "id": "app-teste",
@@ -273,9 +276,11 @@
       "platforms": [],
       "updatedAt": "2026-12-29",
       "status": [
+        "Destaque",
         "Em breve"
       ],
-      "changelog": []
+      "changelog": [],
+      "featuredOrder": 2
     },
     {
       "id": "hardlife-teste-painel",
