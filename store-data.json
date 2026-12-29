@@ -283,9 +283,9 @@
       "name": "Hardlife • Teste do painel",
       "category": "Testes",
       "slogan": "Verificação de publicação na Hardlife Store",
-      "shortDescription": "Cadastro de teste da versão 1.0.0. Sem download.",
+      "shortDescription": "Atualização de teste da versão 1.0.0 para a 1.1.0. Sem download.",
       "fullDescription": "Aplicativo de teste para verificar o cadastro e a atualização de versões pelo painel da Hardlife Store. Não há arquivo para instalar.",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "developer": "Hardlife Tec",
       "size": "",
       "tags": [],
@@ -300,10 +300,12 @@
           "label": "Android",
           "format": "APK",
           "status": "planned",
-          "version": "1.0.0",
+          "version": "1.1.0",
           "size": "",
           "downloadUrl": "",
-          "changelog": [],
+          "changelog": [
+            "Atualização de versão pelo painel da Hardlife Store."
+          ],
           "updatedAt": "2026-12-29"
         }
       ],
