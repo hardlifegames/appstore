@@ -46,10 +46,41 @@
         "Primeira versão pública do app.",
         "Catálogo inicial cadastrado na Hardlife Store."
       ],
-      "downloads": {
-        "googleDrive": "https://drive.google.com/seu-link-aqui",
-        "github": "https://github.com/seu-link-aqui"
-      }
+      "platforms": [
+        {
+          "id": "android",
+          "label": "Android",
+          "format": "APK",
+          "status": "planned",
+          "version": "1.0.0",
+          "updatedAt": "2026-04-27",
+          "downloadUrl": "",
+          "size": "",
+          "changelog": []
+        },
+        {
+          "id": "windows",
+          "label": "Windows",
+          "format": "EXE / MSI",
+          "status": "planned",
+          "version": "1.0.0",
+          "updatedAt": "2026-04-27",
+          "downloadUrl": "",
+          "size": "",
+          "changelog": []
+        },
+        {
+          "id": "web",
+          "label": "Web",
+          "format": "Aplicativo online",
+          "status": "planned",
+          "version": "1.0.0",
+          "updatedAt": "2026-04-27",
+          "downloadUrl": "",
+          "size": "",
+          "changelog": []
+        }
+      ]
     },
     {
       "id": "bolso-facil",
@@ -89,10 +120,41 @@
         "Primeira versão pública do app.",
         "Versão inicial preparada para distribuição oficial."
       ],
-      "downloads": {
-        "googleDrive": "https://drive.google.com/seu-link-aqui",
-        "github": "https://github.com/seu-link-aqui"
-      }
+      "platforms": [
+        {
+          "id": "android",
+          "label": "Android",
+          "format": "APK",
+          "status": "planned",
+          "version": "1.0.0",
+          "updatedAt": "2026-04-27",
+          "downloadUrl": "",
+          "size": "",
+          "changelog": []
+        },
+        {
+          "id": "windows",
+          "label": "Windows",
+          "format": "EXE / MSI",
+          "status": "planned",
+          "version": "1.0.0",
+          "updatedAt": "2026-04-27",
+          "downloadUrl": "",
+          "size": "",
+          "changelog": []
+        },
+        {
+          "id": "web",
+          "label": "Web",
+          "format": "Aplicativo online",
+          "status": "planned",
+          "version": "1.0.0",
+          "updatedAt": "2026-04-27",
+          "downloadUrl": "",
+          "size": "",
+          "changelog": []
+        }
+      ]
     },
     {
       "id": "vida-em-ordem",
@@ -131,10 +193,41 @@
         "Primeira versão pública do app.",
         "Produto cadastrado na Hardlife Store."
       ],
-      "downloads": {
-        "googleDrive": "https://drive.google.com/seu-link-aqui",
-        "github": "https://github.com/seu-link-aqui"
-      }
+      "platforms": [
+        {
+          "id": "android",
+          "label": "Android",
+          "format": "APK",
+          "status": "planned",
+          "version": "1.0.0",
+          "updatedAt": "2026-04-27",
+          "downloadUrl": "",
+          "size": "",
+          "changelog": []
+        },
+        {
+          "id": "windows",
+          "label": "Windows",
+          "format": "EXE / MSI",
+          "status": "planned",
+          "version": "1.0.0",
+          "updatedAt": "2026-04-27",
+          "downloadUrl": "",
+          "size": "",
+          "changelog": []
+        },
+        {
+          "id": "web",
+          "label": "Web",
+          "format": "Aplicativo online",
+          "status": "planned",
+          "version": "1.0.0",
+          "updatedAt": "2026-04-27",
+          "downloadUrl": "",
+          "size": "",
+          "changelog": []
+        }
+      ]
     }
   ],
   "emptyMessages": {
@@ -142,5 +235,6 @@
     "livros": "Ops, ainda não temos livros cadastrados. Em breve, novidades em parceria com a Livraria e Editora Uni.",
     "sistemas": "Ops, nenhum sistema disponível no momento. Novas soluções estão a caminho.",
     "lancamentos": "Ops, nenhum lançamento novo agora. Volte em breve."
-  }
+  },
+  "schemaVersion": 2
 }
