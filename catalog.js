@@ -38,6 +38,15 @@ const Catalog = (() => {
     return null;
   }
 
+  function isFeatured(p) {
+    return (p.status || []).some(s => s.trim().toLowerCase() === 'destaque');
+  }
+
+  function featured(products) {
+    const rank = p => p.featuredOrder ?? Number.MAX_SAFE_INTEGER;
+    return products.filter(isFeatured).sort((a,b) => rank(a) - rank(b));
+  }
+
   function validate(data) {
     const record = x => !!x && typeof x === 'object' && !Array.isArray(x);
     const optional = x => x === undefined || x === '';
@@ -62,6 +71,8 @@ const Catalog = (() => {
       check(record(p) && named(p.name), 'Preencha o nome do produto.');
       unique(ids, p.id);
       fields(p, ['type','category','developer','slogan','shortDescription','fullDescription','updatedAt','version','size','accent'], ['status','tags','features','changelog','screenshots']);
+      check(p.featuredOrder === undefined || (Number.isSafeInteger(p.featuredOrder) && p.featuredOrder > 0),
+        'Posição de destaque inválida.');
       const screens = p.screenshots || [];
       check(screens.length <= maxScreens, 'Limite de 20 capturas por produto.');
       for (const img of [p.logo, p.banner, ...screens]) {
@@ -83,6 +94,6 @@ const Catalog = (() => {
     return data;
   }
 
-  return Object.freeze({ validate, mediaPath, https, imageType, idPattern, maxBytes, maxCatalog, maxScreens });
+  return Object.freeze({ validate, isFeatured, featured, mediaPath, https, imageType, idPattern, maxBytes, maxCatalog, maxScreens });
 })();
 if (typeof module !== 'undefined') module.exports = Catalog;

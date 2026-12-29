@@ -86,3 +86,18 @@ test('painel inicia bloqueado e mantém a sessão fora do armazenamento persiste
   assert.match(code, /redirect: 'error'/);
   assert.match(code, /credentials: 'omit'/);
 });
+test('destaques respeitam posições, preservam a ordem do catálogo e aceitam a marca antiga', () => {
+  const data = fixture();
+  const app = data.products[0];
+  assert.deepEqual(Catalog.featured(data.products), []);
+  app.status = ['Novo', 'Destaque'];
+  const game = { ...app, id:'jogo', type:'game', featuredOrder:1 };
+  data.products.push(game);
+  assert.deepEqual(Catalog.featured(data.products), [game,app]);
+  assert.equal(data.products[0], app);
+  Catalog.validate(data);
+  for (const invalid of [0,-1,'1',1.2]) {
+    game.featuredOrder = invalid;
+    assert.throws(() => Catalog.validate(data));
+  }
+});

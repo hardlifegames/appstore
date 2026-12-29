@@ -29,7 +29,12 @@
     Uint8Array.from(atob(stored), c => c.charCodeAt(0))));
   const requests = [];
   window.fetch = async (url, options) => {
-    if (!admin) return Response.json(catalog);
+    if (!admin) {
+      const view = structuredClone(catalog);
+      view.products.push({id:'app', name:'Aplicativo', type:'app', status:['Destaque'], featuredOrder:1, platforms:[]});
+      view.products.push({id:'other', name:'Outro', type:'app', status:['Novo'], platforms:[]});
+      return Response.json(view);
+    }
     check(url.startsWith('https://api.github.com/repos/hardlifegames/appstore/contents/'), 'Destino');
     check(options.headers.Authorization === 'Bearer github_pat_fixture', 'Autorização');
     check(options.credentials === 'omit' && options.redirect === 'error', 'Opções de envio');
@@ -53,6 +58,17 @@
   };
   async function storeTest() {
     await until(() => document.querySelector('#productsGrid article'), 'Exibição do catálogo');
+    const title = () => $('featureSlide').querySelector('h1').textContent;
+    check(title() === 'Aplicativo' && $('featurePicks').childElementCount === 2, 'Ordem e seleção da vitrine');
+    $('featureNext').click();
+    check(title() === 'Jogo' && $('featureSlide').querySelector('.feature-banner'), 'Banner do jogo');
+    $('featureSlide').querySelector('[data-details]').click();
+    check($('modalTitle').textContent === 'Jogo', 'Detalhes do destaque');
+    document.querySelector('[data-close]').click();
+    $('featurePrev').click();
+    check(title() === 'Aplicativo', 'Destaque anterior');
+    $('featurePicks').lastElementChild.click();
+    check(title() === 'Jogo', 'Escolha direta do destaque');
     document.querySelector('[data-filter="jogo"]').click();
     document.querySelector('#productsGrid [data-details]').click();
     check(document.querySelectorAll('.gallery img').length === 2, 'Galeria');
@@ -86,6 +102,8 @@
         $('screenshots').value.split('\n').length === 2, 'Imagens preservadas');
     };
     $('new').click();
+    check(!$('featured').checked, 'Destaque opcional');
+    $('featured').click();
     $('id').value = 'app-painel';
     $('name').value = 'Aplicativo de verificação';
     $('category').value = 'Organização';
@@ -94,6 +112,7 @@
     $('version').value = '1.0.0';
     $('addPlatform').click();
     await saveAndReopen('1.0.0');
+    check($('featured').checked, 'Destaque salvo no editor');
     check(field('id').value === 'android' && field('status').value === 'planned', 'Cadastro Android em breve');
     $('version').value = field('version').value = '1.1.0';
     $('shortDescription').value = 'Atualização de teste';
@@ -105,6 +124,34 @@
     check($('shortDescription').value === 'Atualização de teste' && field('changelog').value === 'Melhorias na edição', 'Detalhes da atualização');
     check(field('status').value === 'available' && field('downloadUrl').value === 'https://example.org/app-1.1.0.apk' &&
       readStored().products.at(-1).status.includes('Disponível'), 'Download disponível após atualização');
+  }
+  async function manageHighlights() {
+    $('cancel').click();
+    const save = async () => {
+      $('saveFeatures').click();
+      await until(() => !$('featureDialog').open && !$('manageFeatures').disabled, 'Publicação da vitrine');
+    };
+    const ids = () => Catalog.featured(readStored().products).map(p => p.id).join(',');
+    check(ids() === 'demo,app-painel', 'Destaques existentes');
+    $('manageFeatures').click();
+    $('featureOrder').querySelector('[data-action="down"]').click();
+    await save();
+    check(ids() === 'app-painel,demo', 'Posições publicadas');
+    $('manageFeatures').click();
+    $('featureOrder').querySelector('[data-action="remove"]').click();
+    await save();
+    check(ids() === 'demo' && readStored().products.length === 2, 'Retirada sem excluir o app');
+    $('manageFeatures').click();
+    $('featureChoice').value = 'app-painel';
+    $('featureChoice').dispatchEvent(new Event('change'));
+    $('addFeature').click();
+    await save();
+    check(ids() === 'demo,app-painel', 'Adição pelo organizador');
+    $('manageFeatures').click();
+    $('featureOrder').querySelector('[data-action="remove"]').click();
+    $('featureOrder').querySelector('[data-action="remove"]').click();
+    await save();
+    check(ids() === '' && readStored().products.length === 2, 'Vitrine vazia mantém catálogo');
   }
   async function panelTest() {
     const login = async () => {
@@ -143,6 +190,7 @@
     check(body.sha === 'original' && body.branch === 'main', 'Versão base');
     check(readStored().products[0].status.includes('Destaque'), 'Preservação do destaque');
     await createAndUpdateApp();
+    await manageHighlights();
     $('logout').click();
     check(!$('login').classList.contains('hidden'), 'Saída');
     await login();

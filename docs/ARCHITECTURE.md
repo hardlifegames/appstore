@@ -66,3 +66,11 @@ node --test .github/tests/catalog.test.js
 node .github/tests/media.js
 node .github/tests/browser.js
 ```
+
+## Destaques do início
+
+No painel, clique em **Organizar destaques**, escolha um produto, clique em **Adicionar** e use as setas para definir a ordem. **Retirar** tira o produto da vitrine e mantém o cadastro. Clique em **Publicar destaques** para gravar a seleção. Ao criar ou editar um produto, também é possível marcar **Destacar no início da loja** e publicar pelo editor.
+
+O primeiro destaque abre a vitrine. O visitante escolhe outros pelos botões, pelas miniaturas, pelas setas do teclado ou deslizando no celular. A vitrine utiliza o banner, a primeira captura ou o ícone do produto. Na falta de imagens, exibe as iniciais. Sem destaques, a loja mostra uma apresentação geral.
+
+O catálogo usa a marca Destaque em status e a posição opcional featuredOrder, um inteiro positivo. Produtos marcados sem posição aparecem depois dos ordenados, na sequência do catálogo. Organizar a vitrine preserva a ordem geral, os outros selos e os dados de versão dos produtos.

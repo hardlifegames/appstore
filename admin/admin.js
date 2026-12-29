@@ -21,14 +21,16 @@ if (window.top !== window.self || !window.isSecureContext || typeof Catalog === 
   return;
 }
 function setBusy(value) {
+  $('featureDialog').inert = value;
   busy = value;
   $('connect').disabled = $('token').disabled = value;
   $('app').querySelectorAll('button,input,textarea,select').forEach(el => {
-    if (el.id !== 'logout') el.disabled = value;
+    if (el.id !== 'logout' && !el.closest('dialog')) el.disabled = value;
   });
 }
 function closeEditor() {
   selected = -1;
+  $('featured').checked = false;
   $('editor').classList.add('hidden');
   $('remove').classList.add('hidden');
   $('heading').textContent = 'Editor';
@@ -38,6 +40,7 @@ function closeEditor() {
   previewMedia();
 }
 function logout(message) {
+  $('featureDialog').close();
   session?.abort();
   session = null;
   clearTimeout(timer);
@@ -125,14 +128,14 @@ async function load(active) {
 }
 function decode(s){const b=atob(s.replace(/\s/g,''));return new TextDecoder().decode(Uint8Array.from(b,c=>c.charCodeAt(0)))}
 function encode(s){const a=new TextEncoder().encode(s);let b='';for(let i=0;i<a.length;i+=8192)b+=String.fromCharCode(...a.subarray(i,i+8192));return btoa(b)}
-function renderList(){const root=$('products');root.replaceChildren();data.products.forEach((p,i)=>{const b=document.createElement('button');b.className='product secondary';const left=document.createElement('span');left.textContent=p.name;const small=document.createElement('small');small.textContent=p.id+' · '+(p.category||'Sem categoria');left.append(small);const right=document.createElement('span');right.textContent='Editar →';b.append(left,right);b.onclick=()=>edit(i);root.append(b)})}
-function edit(i){closeEditor();selected=i;const p=i<0?{id:'',type:'app',name:'',category:'',slogan:'',shortDescription:'',fullDescription:'',version:'1.0.0',developer:'Hardlife Tec',size:'',tags:[],features:[],platforms:[],screenshots:[],changelog:[],status:['Em breve']}:structuredClone(data.products[i]);$('heading').textContent=i<0?'Novo produto':'Editar: '+p.name;$('editor').classList.remove('hidden');$('remove').classList.toggle('hidden',i<0);['id','type','name','category','slogan','shortDescription','fullDescription','version','developer','size'].forEach(k=>$(k).value=p[k]||'');$('tags').value=(p.tags||[]).join(', ');$('features').value=(p.features||[]).join('\n');$('logo').value=p.logo||'';$('banner').value=p.banner||'';$('screenshots').value=(p.screenshots||[]).join('\n');$('videoUrl').value=p.videoUrl||'';previewMedia();drawPlatforms(p.platforms||[]);$('editor').scrollIntoView({behavior:'smooth'})}
+function renderList(){renderFeatureSummary();const root=$('products');root.replaceChildren();data.products.forEach((p,i)=>{const b=document.createElement('button');b.className='product secondary';const left=document.createElement('span');left.textContent=p.name+(Catalog.isFeatured(p)?' ★':'');const small=document.createElement('small');small.textContent=p.id+' · '+(p.category||'Sem categoria');left.append(small);const right=document.createElement('span');right.textContent='Editar →';b.append(left,right);b.onclick=()=>edit(i);root.append(b)})}
+function edit(i){closeEditor();selected=i;const p=i<0?{id:'',type:'app',name:'',category:'',slogan:'',shortDescription:'',fullDescription:'',version:'1.0.0',developer:'Hardlife Tec',size:'',tags:[],features:[],platforms:[],screenshots:[],changelog:[],status:['Em breve']}:structuredClone(data.products[i]);$('featured').checked=Catalog.isFeatured(p);$('heading').textContent=i<0?'Novo produto':'Editar: '+p.name;$('editor').classList.remove('hidden');$('remove').classList.toggle('hidden',i<0);['id','type','name','category','slogan','shortDescription','fullDescription','version','developer','size'].forEach(k=>$(k).value=p[k]||'');$('tags').value=(p.tags||[]).join(', ');$('features').value=(p.features||[]).join('\n');$('logo').value=p.logo||'';$('banner').value=p.banner||'';$('screenshots').value=(p.screenshots||[]).join('\n');$('videoUrl').value=p.videoUrl||'';previewMedia();drawPlatforms(p.platforms||[]);$('editor').scrollIntoView({behavior:'smooth'})}
 function drawPlatforms(items){const root=$('platforms');root.replaceChildren();items.forEach((p,i)=>{const box=document.createElement('div');box.className='platform';const top=document.createElement('div');top.className='row';const title=document.createElement('b');title.textContent=p.label||('Plataforma '+(i+1));const del=document.createElement('button');del.className='danger';del.textContent='Remover';del.onclick=()=>box.remove();top.append(title,del);box.append(top);
 const fields=[['id','Identificador'],['label','Nome'],['format','Formato'],['status','Status'],['version','Versão'],['size','Tamanho'],['downloadUrl','URL HTTPS do download / app web'],['changelog','Notas da versão (uma por linha)']];
 fields.forEach(([k,label])=>{const wrap=document.createElement('div');const l=document.createElement('label');l.textContent=label;let el;if(k==='status'){el=document.createElement('select');[['planned','Em breve'],['available','Disponível']].forEach(([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=t;el.append(o)})}else if(k==='changelog'){el=document.createElement('textarea')}else{el=document.createElement('input')}el.dataset.key=k;el.value=k==='changelog'?(p[k]||[]).join('\n'):(p[k]||'');wrap.append(l,el);box.append(wrap);if(k==='label')el.oninput=()=>title.textContent=el.value||'Plataforma'});root.append(box)})}
 function getPlatforms(){return [...$('platforms').children].map(box=>{const p={};box.querySelectorAll('[data-key]').forEach(el=>p[el.dataset.key]=el.dataset.key==='changelog'?el.value.split('\n').map(x=>x.trim()).filter(Boolean):el.value.trim());p.changelog=p.changelog||[];p.updatedAt=new Date().toISOString().slice(0,10);return p})}
 function previewMedia(){[['logo','logoPreview'],['banner','bannerPreview']].forEach(([field,target])=>{$(target).textContent=$(field).value?'Imagem definida: '+$(field).value:'Nenhuma imagem enviada.'});const urls=$('screenshots').value.split('\n').map(x=>x.trim()).filter(Boolean);$('screenshotsPreview').textContent=urls.length+' imagem(ns) na galeria.'}
-function collect(){const old=selected>=0?data.products[selected]:{};const p={...old};['id','type','name','category','slogan','shortDescription','fullDescription','version','developer','size'].forEach(k=>p[k]=$(k).value.trim());p.tags=$('tags').value.split(',').map(x=>x.trim()).filter(Boolean);p.features=$('features').value.split('\n').map(x=>x.trim()).filter(Boolean);p.logo=$('logo').value.trim();p.banner=$('banner').value.trim();p.screenshots=$('screenshots').value.split('\n').map(x=>x.trim()).filter(Boolean);p.videoUrl=$('videoUrl').value.trim();p.platforms=getPlatforms();p.updatedAt=new Date().toISOString().slice(0,10);p.status=(old.status||[]).filter(s=>!['Disponível','Em breve'].includes(s));p.status.push(p.platforms.some(x=>x.status==='available')?'Disponível':'Em breve');p.screenshots=p.screenshots||[];p.changelog=p.changelog||[];return p}
+function collect(){const old=selected>=0?data.products[selected]:{};const p={...old};['id','type','name','category','slogan','shortDescription','fullDescription','version','developer','size'].forEach(k=>p[k]=$(k).value.trim());p.tags=$('tags').value.split(',').map(x=>x.trim()).filter(Boolean);p.features=$('features').value.split('\n').map(x=>x.trim()).filter(Boolean);p.logo=$('logo').value.trim();p.banner=$('banner').value.trim();p.screenshots=$('screenshots').value.split('\n').map(x=>x.trim()).filter(Boolean);p.videoUrl=$('videoUrl').value.trim();p.platforms=getPlatforms();p.updatedAt=new Date().toISOString().slice(0,10);p.status=(old.status||[]).filter(s=>!['Disponível','Em breve'].includes(s));p.status.push(p.platforms.some(x=>x.status==='available')?'Disponível':'Em breve');p.screenshots=p.screenshots||[];p.changelog=p.changelog||[];updateFeatured(p,$('featured').checked);return p}
 
 async function prepare(file) {
   if (file.size > Catalog.maxBytes) throw Error('Limite de 8 MB por imagem.');
@@ -187,18 +190,116 @@ function bindUpload(input, field) {
     }, error => $('mediaMsg').textContent = 'Falha no envio. ' + error);
   };
 }
+// A ordem dos destaques é independente da ordem do catálogo.
+const dialog = $('featureDialog');
+let draft = [];
+function updateFeatured(p, enabled) {
+  if (enabled === Catalog.isFeatured(p)) return;
+  if (enabled) p.status = ['Destaque', ...(p.status || [])];
+  else {
+    p.status = p.status.filter(s => s.trim().toLowerCase() !== 'destaque');
+    delete p.featuredOrder;
+  }
+}
+function renderFeatureSummary() {
+  const items = Catalog.featured(data.products);
+  $('featureSummary').textContent = items.length
+    ? items.map((p,i) => (i+1) + '. ' + p.name).join('   ·   ')
+    : 'Nenhum destaque selecionado. A loja exibe a apresentação geral.';
+}
+function drawDraft(focusId) {
+  const list = $('featureOrder'), select = $('featureChoice');
+  list.replaceChildren();
+  select.replaceChildren(new Option('Escolha um produto…', ''));
+  for (const p of data.products) {
+    if (!draft.includes(p.id)) select.add(new Option(p.name + ' (' + p.id + ')', p.id));
+  }
+  $('addFeature').disabled = true;
+  select.disabled = select.options.length === 1;
+  $('noFeatures').hidden = !!draft.length;
+  $('saveFeatures').disabled = JSON.stringify(draft) === JSON.stringify(Catalog.featured(data.products).map(p => p.id));
+  draft.forEach((id, index) => {
+    const p = data.products.find(x => x.id === id);
+    const row = document.createElement('li');
+    const name = document.createElement('strong');
+    name.textContent = (index + 1) + '. ' + p.name;
+    const actions = document.createElement('div');
+    actions.className = 'row';
+    function action(label, title, offset) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'secondary';
+      b.textContent = label;
+      b.title = title;
+      b.setAttribute('aria-label', title + ' ' + p.name);
+      b.dataset.action = offset === 0 ? 'remove' : offset < 0 ? 'up' : 'down';
+      b.disabled = index + offset < 0 || index + offset >= draft.length;
+      b.onclick = () => {
+        draft.splice(index,1);
+        if (offset) draft.splice(index + offset,0,id);
+        drawDraft(offset ? id : draft[index] || draft.at(-1));
+      };
+      actions.append(b);
+    }
+    action('↑', 'Subir', -1);
+    action('↓', 'Descer', 1);
+    action('Retirar', 'Retirar dos destaques', 0);
+    row.append(name,actions);
+    list.append(row);
+    if (id === focusId) {
+      row.tabIndex = -1;
+      row.focus();
+    }
+  });
+  if (!draft.length && dialog.open) select.focus();
+}
+$('manageFeatures').onclick = () => {
+  draft = Catalog.featured(data.products).map(p => p.id);
+  clear('featureError');
+  drawDraft();
+  dialog.showModal();
+};
+$('featureChoice').onchange = () => $('addFeature').disabled = !$('featureChoice').value;
+$('addFeature').onclick = () => {
+  const id = $('featureChoice').value;
+  if (!id || draft.includes(id)) return;
+  draft.push(id);
+  drawDraft(id);
+};
+$('cancelFeatures').onclick = () => dialog.close();
+dialog.oncancel = event => { if (busy) event.preventDefault(); };
+dialog.onclose = () => { if (!dialog.open) draft = []; };
+$('saveFeatures').onclick = () => run(async active => {
+  clear('featureError');
+  const next = structuredClone(data);
+  for (const p of next.products) {
+    const position = draft.indexOf(p.id);
+    updateFeatured(p, position !== -1);
+    if (position !== -1) p.featuredOrder = position + 1;
+    else delete p.featuredOrder;
+  }
+  await writeCatalog(active, next, 'Update storefront highlights via admin');
+  ensure(active);
+  dialog.close();
+}, error => notice('featureError', error, true));
+
 async function publish(active, remove = false) {
   const next = structuredClone(data);
   if (remove) next.products.splice(selected, 1);
   else if (selected < 0) next.products.push(collect());
   else next.products[selected] = collect();
+  await writeCatalog(active, next, 'Update Hardlife Store catalog via admin');
+  ensure(active);
+  closeEditor();
+}
+async function writeCatalog(active, next, message) {
   next.store.updatedAt = new Date().toISOString().slice(0, 10);
   const content = JSON.stringify(Catalog.validate(next), null, 2) + '\n';
   if (new TextEncoder().encode(content).length > Catalog.maxCatalog) throw Error('O catálogo excede 1 MB.');
-  const result = await api(active, FILE, {message:'Update Hardlife Store catalog via admin', content:encode(content), sha});
+  const result = await api(active, FILE, {message, content:encode(content), sha});
   sha = result.content.sha;
   data = next;
-  closeEditor();
+  if (selected >= 0) $('featured').checked = Catalog.isFeatured(data.products[selected]);
   renderList();
   notice('msg', 'Publicado na main. Commit ' + result.commit.sha.slice(0, 7) + '. Confira a validação no GitHub Actions.');
   $('msg').scrollIntoView({block:'center'});

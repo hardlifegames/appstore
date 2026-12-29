@@ -2,15 +2,30 @@
 <html lang="pt-BR"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src https://api.github.com/repos/hardlifegames/appstore/contents/; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'">
   <meta name="referrer" content="no-referrer">
   <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Admin | Hardlife Store</title>
-<link rel="stylesheet" href="./admin.css"></head><body><main class="wrap">
+<link rel="stylesheet" href="./admin.css?v=showcase1"></head><body><main class="wrap">
 <header class="head"><div><b>Hardlife Store</b><div class="muted">Painel administrativo · GitHub</div></div><a class="btn secondary" href="../index.html">← Loja pública</a></header>
 <section class="panel" id="login"><h1>Acesso administrativo</h1><p class="muted">Informe um Fine-grained Personal Access Token limitado ao repositório hardlifegames/appstore, com permissão Contents: Read and write. O painel guarda o token apenas na memória desta aba. Após 15 minutos de inatividade, a sessão termina e as alterações não publicadas são descartadas.</p><label for="token">Token do GitHub</label><div class="token"><input id="token" disabled spellcheck="false" type="password" autocomplete="off" placeholder="github_pat_..."><button id="connect" disabled>Conectar</button></div><p class="hint">GitHub → Settings → Developer settings → Fine-grained personal access tokens. Restrinja o token a este repositório. Use somente um token de acesso refinado com prazo curto.</p><div id="loginMsg" role="status" class="status hidden"></div></section>
 <div id="app" class="hidden">
-<section class="panel"><div class="row"><div><h1>Produtos</h1><p class="muted">Cadastre ou edite produtos. As mudanças são publicadas em main.</p></div><div class="row"><button class="secondary" id="reload">Recarregar</button><button class="secondary" id="logout">Sair</button></div></div><div id="msg" role="status" class="status hidden"></div><div id="products"></div><div class="row"><button id="new">＋ Novo produto</button><a class="btn secondary" href="https://github.com/hardlifegames/appstore/releases" target="_blank" rel="noopener noreferrer">Gerenciar arquivos em Releases ↗</a></div></section>
+<section class="panel"><div class="row"><div><h1>Produtos</h1><p class="muted">Cadastre ou edite produtos. As mudanças são publicadas em main.</p></div><div class="row"><button class="secondary" id="reload">Recarregar</button><button class="secondary" id="logout">Sair</button></div></div><div id="msg" role="status" class="status hidden"></div><section class="featured-panel">
+  <div class="row"><h2>Destaques do início</h2><button id="manageFeatures">Organizar destaques</button></div>
+  <p id="featureSummary"></p>
+</section>
+<dialog id="featureDialog" aria-labelledby="featureHeading">
+  <h2 id="featureHeading">Destaques do início</h2>
+  <p class="muted">O primeiro produto abre a vitrine. Use as setas para mudar a ordem. Retirar um destaque mantém o produto no catálogo.</p>
+  <label for="featureChoice">Adicionar à vitrine</label>
+  <div class="feature-picker"><select id="featureChoice"></select><button id="addFeature">Adicionar</button></div>
+  <ol id="featureOrder" aria-label="Ordem dos destaques" aria-live="polite"></ol>
+  <p id="noFeatures" class="hint">Sem destaques, o início mostra a apresentação da loja.</p>
+  <p id="featureError" class="status hidden" role="alert"></p>
+  <div class="row"><button id="saveFeatures">Publicar destaques</button><button id="cancelFeatures" class="secondary">Cancelar</button></div>
+</dialog>
+<div id="products"></div><div class="row"><button id="new">＋ Novo produto</button><a class="btn secondary" href="https://github.com/hardlifegames/appstore/releases" target="_blank" rel="noopener noreferrer">Gerenciar arquivos em Releases ↗</a></div></section>
 <section class="panel"><div class="row"><h2 id="heading">Editor</h2><button class="danger hidden" id="remove">Excluir produto</button></div><div id="editor" class="hidden">
 <div class="grid">
 <div><label>Identificador único</label><input id="id" maxlength="80" placeholder="meu-app"></div><div><label>Tipo</label><select id="type"><option value="app">Aplicativo</option><option value="game">Jogo</option><option value="book">Livro</option><option value="system">Sistema</option></select></div>
 <div><label>Nome</label><input id="name"></div><div><label>Categoria</label><input id="category"></div>
+<label class="full feature-check"><input type="checkbox" id="featured"> Destacar no início da loja</label>
 <div class="full"><label>Slogan</label><input id="slogan"></div><div class="full"><label>Descrição curta</label><textarea id="shortDescription"></textarea></div><div class="full"><label>Descrição completa</label><textarea id="fullDescription"></textarea></div>
 <div><label>Versão geral</label><input id="version" value="1.0.0"></div><div><label>Desenvolvedor</label><input id="developer" value="Hardlife Tec"></div><div><label>Tamanho</label><input id="size"></div><div><label>Tags (separadas por vírgula)</label><input id="tags"></div><div class="full"><label>Recursos (um por linha)</label><textarea id="features"></textarea></div>
 </div>
@@ -27,5 +42,5 @@
 </div></section>
 <section class="panel"><h2>Fluxo de publicação</h2><ol class="muted"><li>Edite o produto e publique.</li><li>O painel atualiza store-data.json diretamente no GitHub.</li><li>O GitHub Actions verifica o catálogo depois do envio. O Pages publica de forma independente.</li><li>Com GitHub Pages configurado para publicar main /(root), a loja recebe o catálogo atualizado.</li></ol><p class="hint">O endereço do painel não é uma barreira de autenticação; a permissão real é controlada pelo GitHub. Use token restrito a este repositório e revogue-o quando não precisar mais.</p></section>
 </div><p class="hint">Hardlife Tec · Não armazena credenciais no navegador.</p></main>
-<script src="../catalog.js"></script>
-  <script src="./admin.js"></script></body></html>
+<script src="../catalog.js?v=showcase1"></script>
+  <script src="./admin.js?v=showcase1"></script></body></html>
