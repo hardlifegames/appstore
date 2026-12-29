@@ -4,7 +4,8 @@
     "slogan": "Apps, jogos e livros em um só lugar.",
     "company": "Hardlife Tec",
     "version": "1.0.0",
-    "updatedAt": "2026-04-27"
+    "updatedAt": "2026-04-27",
+    "logo": "./hardlife-store-logo.png"
   },
   "products": [
     {
@@ -20,10 +21,9 @@
       "size": "Em breve",
       "developer": "Hardlife Tec",
       "status": [
-        "Disponível",
-        "Destaque"
+        "Destaque",
+        "Em breve"
       ],
-      "logo": "assets/bolso-certo.png",
       "screenshots": [],
       "tags": [
         "finanças",
@@ -64,10 +64,9 @@
       "size": "Em breve",
       "developer": "Hardlife Tec",
       "status": [
-        "Disponível",
-        "Novo"
+        "Novo",
+        "Em breve"
       ],
-      "logo": "assets/bolso-facil.png",
       "screenshots": [],
       "tags": [
         "finanças",
@@ -108,9 +107,8 @@
       "size": "Em breve",
       "developer": "Hardlife Tec",
       "status": [
-        "Disponível"
+        "Em breve"
       ],
-      "logo": "assets/vida-em-ordem.png",
       "screenshots": [],
       "tags": [
         "organização",
@@ -145,4 +143,4 @@
     "sistemas": "Ops, nenhum sistema disponível no momento. Novas soluções estão a caminho.",
     "lancamentos": "Ops, nenhum lançamento novo agora. Volte em breve."
   }
-}
+}\n
