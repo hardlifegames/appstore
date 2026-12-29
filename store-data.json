@@ -249,6 +249,33 @@
       ],
       "screenshots": [],
       "changelog": []
+    },
+    {
+      "id": "app-tested",
+      "type": "game",
+      "name": "Hardlife game teste",
+      "category": "Diversão",
+      "slogan": "super game",
+      "shortDescription": "Teste de loja",
+      "fullDescription": "Loja teste",
+      "version": "1.0.0",
+      "developer": "Hardlife Tec",
+      "size": "1GB",
+      "tags": [],
+      "features": [],
+      "logo": "https://raw.githubusercontent.com/hardlifegames/appstore/main/assets/products/app-tested/1798573819560-gaxky.png",
+      "banner": "https://raw.githubusercontent.com/hardlifegames/appstore/main/assets/products/app-tested/1798573823251-marmn.png",
+      "screenshots": [
+        "https://raw.githubusercontent.com/hardlifegames/appstore/main/assets/products/app-tested/1798573831131-arvrq.png",
+        "https://raw.githubusercontent.com/hardlifegames/appstore/main/assets/products/app-tested/1798573835050-snm07.png"
+      ],
+      "videoUrl": "",
+      "platforms": [],
+      "updatedAt": "2026-12-29",
+      "status": [
+        "Em breve"
+      ],
+      "changelog": []
     }
   ],
   "emptyMessages": {
