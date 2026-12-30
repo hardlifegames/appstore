@@ -31,7 +31,9 @@
   window.fetch = async (url, options) => {
     if (!admin) {
       const view = structuredClone(catalog);
-      view.products.push({id:'app', name:'Aplicativo', type:'app', status:['Destaque'], featuredOrder:1, platforms:[]});
+      view.products.push({id:'app', name:'Aplicativo', type:'app', status:['Destaque'], featuredOrder:1,
+        fullDescription:'Descrição de um aplicativo com vários recursos. '.repeat(80),
+        platforms:['android','windows','web'].map(id => ({id,label:id,status:'planned'}))});
       view.products.push({id:'other', name:'Outro', type:'app', status:['Novo'], platforms:[]});
       return Response.json(view);
     }
@@ -56,10 +58,29 @@
     }
     return Response.json({content:{sha},commit:{sha:'1234567'}});
   };
+  async function checkDetailsScroll(name) {
+    const panel = document.querySelector('#modalBackdrop .modal');
+    const end = panel.querySelector('.modal-actions [data-close]');
+    check(panel.scrollTop === 0, 'Detalhes devem abrir no topo');
+    await Promise.all([...panel.querySelectorAll('img')].map(img => img.decode()));
+    await Promise.all(document.getAnimations().filter(a => a.animationName === 'pop').map(a => a.finished));
+    check(panel.scrollHeight > panel.clientHeight, 'O teste exige conteúdo longo');
+    check(['auto','scroll'].includes(getComputedStyle(panel).overflowY), 'Rolagem vertical disponível');
+    panel.scrollTop = panel.scrollHeight;
+    const rect = end.getBoundingClientRect();
+    const bounds = panel.getBoundingClientRect();
+    check(rect.top >= Math.max(0,bounds.top) && rect.bottom <= Math.min(innerHeight,bounds.bottom),
+      'Botão final visível em ' + name + ' (' + innerWidth + ' x ' + innerHeight + ')');
+    check(document.elementFromPoint(rect.left+rect.width/2,rect.top+rect.height/2) === end, 'Botão final acessível');
+    end.click();
+    check(!document.body.classList.contains('modal-open'), 'Catálogo liberado ao fechar');
+  }
   async function storeTest() {
     await until(() => document.querySelector('#productsGrid article'), 'Exibição do catálogo');
     const title = () => $('featureSlide').querySelector('h1').textContent;
     check(title() === 'Aplicativo' && $('featurePicks').childElementCount === 2, 'Ordem e seleção da vitrine');
+    $('featureSlide').querySelector('[data-details]').click();
+    await checkDetailsScroll('aplicativo');
     $('featureNext').click();
     check(title() === 'Jogo' && $('featureSlide').querySelector('.feature-banner'), 'Banner do jogo');
     $('featureSlide').querySelector('[data-details]').click();
@@ -73,6 +94,9 @@
     document.querySelector('#productsGrid [data-details]').click();
     check(document.querySelectorAll('.gallery img').length === 2, 'Galeria');
     check($('modalTitle').textContent === 'Jogo', 'Detalhes');
+    await checkDetailsScroll('jogo');
+    document.querySelector('#productsGrid [data-details]').click();
+    check(document.querySelector('#modalBackdrop .modal').scrollTop === 0, 'Reabertura no topo');
   }
   async function createAndUpdateApp() {
     const before = readStored().products;

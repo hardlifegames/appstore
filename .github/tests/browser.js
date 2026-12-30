@@ -18,7 +18,7 @@ for (const folder of ['/', '/admin/']) {
 files.set('/fixture.js', fs.readFileSync(__dirname + '/fixture.js'));
 files.set('/hardlife-store-logo.png', fs.readFileSync('hardlife-store-logo.png'));
 const types = {css:'text/css',js:'text/javascript',json:'application/json',png:'image/png'};
-async function check(folder) {
+async function check(folder, size) {
   let report;
   const done = new Promise((resolve,reject) => {
     report = message => message === 'ok' ? resolve() : reject(new Error(message));
@@ -39,7 +39,7 @@ async function check(folder) {
   await once(server,'listening');
   const profile = fs.mkdtempSync(join(tmpdir(), 'store-check-'));
   const chrome = spawn('google-chrome', [
-    '--headless','--disable-background-networking','--disable-gpu','--no-first-run',
+    '--headless','--window-size='+size,'--disable-background-networking','--disable-gpu','--no-first-run',
     '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1',
     '--user-data-dir='+profile, 'http://127.0.0.1:'+server.address().port+folder
   ], {stdio:['ignore','ignore','inherit']});
@@ -48,7 +48,7 @@ async function check(folder) {
   const timer = setTimeout(() => report('Tempo esgotado em ' + folder), 60000);
   try {
     await done;
-    console.log('Chrome OK ' + folder);
+    console.log('Chrome OK ' + folder + ' ' + size);
   } finally {
     clearTimeout(timer);
     server.close();
@@ -63,4 +63,8 @@ async function check(folder) {
     }
   }
 }
-check('/').then(() => check('/admin/')).catch(e => { console.error(e); process.exitCode = 1; });
+check('/', '1366,768')
+  .then(() => check('/', '390,844'))
+  .then(() => check('/', '844,390'))
+  .then(() => check('/admin/', '1366,768'))
+  .catch(e => { console.error(e); process.exitCode = 1; });
