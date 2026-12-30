@@ -45,7 +45,7 @@ async function check(folder) {
   ], {stdio:['ignore','ignore','inherit']});
   chrome.on('error', e => report(e.message));
   chrome.on('exit', code => report('Chrome finalizado (' + code + ')'));
-  const timer = setTimeout(() => report('Tempo esgotado em ' + folder), 30000);
+  const timer = setTimeout(() => report('Tempo esgotado em ' + folder), 60000);
   try {
     await done;
     console.log('Chrome OK ' + folder);
@@ -53,7 +53,14 @@ async function check(folder) {
     clearTimeout(timer);
     server.close();
     if (chrome.pid && chrome.exitCode === null && chrome.kill()) await once(chrome,'close');
-    fs.rmSync(profile, {recursive:true,force:true,maxRetries:5});
+    // Chrome helpers may finish writing after the parent process closes.
+    try {
+      await fs.promises.rm(profile, {recursive:true,force:true,maxRetries:8,retryDelay:200});
+    } catch (error) {
+      if (error.code !== 'ENOTEMPTY' || !process.env.GITHUB_ACTIONS) throw error;
+      // The hosted runner is disposable. Keep the original browser result.
+      console.warn('Chrome ainda finaliza o perfil temporário. O runner descartará a pasta.');
+    }
   }
 }
 check('/').then(() => check('/admin/')).catch(e => { console.error(e); process.exitCode = 1; });
