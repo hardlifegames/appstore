@@ -60,9 +60,12 @@ test('SHA-256 verificado nos bytes, inclusive arquivo incompleto ou alterado',as
   }
 });
 test('APK exige um único certificado aprovado previamente para o produto',()=>{
-  const line='Signer #1 certificate SHA-256 digest: '+digest+'\n';
-  verifySigner(line,digest.toUpperCase());
-  for (const output of ['',line+line,line.replace(digest,'a'.repeat(64))])
-    assert.throws(()=>verifySigner(output,digest));
+  const line = require('node:tls').rootCertificates[0].trim()+'\n';
+  const cert = new (require('node:crypto').X509Certificate)(line);
+  const fingerprint = require('node:crypto').createHash('sha256').update(cert.raw).digest('hex');
+  verifySigner(line,fingerprint.toUpperCase());
+  for (const output of ['',line+line,'invalid'])
+    assert.throws(()=>verifySigner(output,fingerprint));
+  assert.throws(()=>verifySigner(line,digest),/Certificado/);
   assert.throws(()=>verifyApk('demo.apk','demo',{}),/ANDROID_SIGNERS/);
 });

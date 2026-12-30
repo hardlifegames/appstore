@@ -1,5 +1,5 @@
 'use strict';
-const {createHash} = require('node:crypto');
+const {createHash,X509Certificate} = require('node:crypto');
 const {execFileSync} = require('node:child_process');
 const fs = require('node:fs');
 const {tmpdir} = require('node:os');
@@ -57,9 +57,10 @@ async function saveVerified({body,size}, path, digest) {
 }
 
 function verifySigner(output, expected) {
-  const signers = [...output.matchAll(/^Signer #\d+ certificate SHA-256 digest: ([a-f0-9]{64})\s*$/gmi)];
-  if (typeof expected !== 'string' || signers.length !== 1 ||
-      signers[0][1].toLowerCase() !== expected.toLowerCase())
+  const certificates = output.match(/^-----BEGIN CERTIFICATE-----\r?\n[A-Za-z0-9+/=\r\n]+-----END CERTIFICATE-----\r?$/gm) || [];
+  if (certificates.length !== 1) throw Error('É necessário um único certificado APK em PEM.');
+  const fingerprint = new X509Certificate(certificates[0]).fingerprint256.replaceAll(':','');
+  if (typeof expected !== 'string' || fingerprint.toLowerCase() !== expected.toLowerCase())
     throw Error('Certificado APK diferente do autorizado.');
 }
 
@@ -67,7 +68,7 @@ function verifyApk(path, product, pins) {
   const expected = Object.hasOwn(pins, product) && pins[product];
   if (!expected || !/^[a-f0-9]{64}$/i.test(expected))
     throw Error('Cadastre o certificado SHA-256 de ' + product + ' na variável ANDROID_SIGNERS.');
-  const output = execFileSync('apksigner',['verify','--print-certs',path],
+  const output = execFileSync('apksigner',['verify','--print-certs-pem',path],
     {encoding:'utf8', timeout:90000, maxBuffer:1024*1024, stdio:['ignore','pipe','pipe']});
   verifySigner(output, expected);
 }
