@@ -17,21 +17,27 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 2
       - name: Check site, catalog and media
         id: catalog
         run: |
           node --check store.js
+          node --check info-theme.js
           node --check admin/admin.js
           node --test .github/tests/*.test.js
           node .github/tests/media.js
           node .github/tests/browser.js
           echo "files=$(node .github/scripts/downloads.js --count)" >> "$GITHUB_OUTPUT"
+          if ! git diff --quiet HEAD^ HEAD -- .github/workflows .github/scripts; then
+            echo "tools=true" >> "$GITHUB_OUTPUT"
+          fi
       - name: Prepare ClamAV and update definitions
-        if: steps.catalog.outputs.files != '0' || github.event_name == 'workflow_dispatch'
+        if: steps.catalog.outputs.files != '0' || github.event_name == 'workflow_dispatch' || steps.catalog.outputs.tools == 'true'
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends clamav clamav-freshclam
           sudo systemctl stop clamav-freshclam || true
+          sudo sed -i '/^NotifyClamd /d' /etc/clamav/freshclam.conf
           sudo freshclam
       - name: Select Android SDK tools
         run: |
@@ -39,6 +45,7 @@ jobs:
           test -x "$tools/apksigner"
           echo "$tools" >> "$GITHUB_PATH"
       - name: Test APK signature verifier with a disposable APK
+        if: steps.catalog.outputs.files != '0' || github.event_name == 'workflow_dispatch' || steps.catalog.outputs.tools == 'true'
         run: bash .github/scripts/check-tools.sh
       - name: Verify immutable downloads, hashes, APK signers and malware scan
         env:
@@ -48,7 +55,7 @@ jobs:
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         run: |
           mkdir -p _site/admin _site/assets
-          cp index.html catalog.js store.css store.js hardlife-store-logo.png _site/
+          cp index.html sobre.html termos-de-uso.html privacidade.html seguranca.html info-theme.js catalog.js store.css store.js hardlife-store-logo.png _site/
           cp admin/index.html admin/admin.js admin/admin.css _site/admin/
           cp -r assets/products _site/assets/
           node .github/scripts/public-catalog.js

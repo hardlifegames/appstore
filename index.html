@@ -8,7 +8,7 @@
   <title>Hardlife Store — Apps, jogos e livros em um só lugar.</title>
   <meta name="description" content="Loja oficial da Hardlife Tec para apps, jogos, livros e soluções digitais." />
   <meta name="theme-color" content="#020617" />
-  <link rel="stylesheet" href="./store.css?v=verified1">
+  <link rel="stylesheet" href="./store.css?v=footer2">
 </head>
 <body>
   <header class="top"><div class="wrap top-inner"><a href="#inicio" class="brand" aria-label="Ir ao início"><div class="mark"><img id="storeLogo" src="./hardlife-store-logo.png?v=2" alt="Hardlife Store"></div><div><strong id="storeName">Hardlife Store</strong><span id="storeSlogan">Apps, jogos e livros em um só lugar.</span></div></a><div class="top-actions"><div class="search"><span class="ico">⌕</span><input id="searchInput" type="search" placeholder="Buscar apps, jogos, livros ou sistemas..." autocomplete="off" aria-label="Buscar na Hardlife Store"><button id="clearSearch" class="clear" aria-label="Limpar busca">✕</button></div><button id="themeBtn" class="round" aria-label="Alternar tema">🌙</button></div></div></header>
@@ -27,11 +27,21 @@
       <div id="featurePicks" role="group" aria-label="Selecionar destaque" hidden></div>
     </section>
     <section class="section" id="catalogo"><div class="wrap"><div class="section-head"><div><h2>Catálogo oficial</h2><p class="sub">Use os filtros ou pesquise por nome, categoria, descrição ou tag.</p></div></div><nav class="chips" id="chips" aria-label="Categorias"><button class="chip active" data-filter="todos">Todos</button><button class="chip" data-filter="app">Apps</button><button class="chip" data-filter="jogo">Jogos</button><button class="chip" data-filter="livro">Livros</button><button class="chip" data-filter="sistema">Sistemas</button><button class="chip" data-filter="lancamento">Lançamentos</button></nav><div class="stats" id="stats"></div><div id="catalogMessage" class="state"><div class="state-icon">⏳</div><h3>Carregando a Hardlife Store...</h3><p>Buscando o catálogo oficial atualizado.</p></div><div id="productsGrid" class="grid"></div></div></section>
-    <section class="section" id="sobre"><div class="wrap"><div class="section-head"><div><h2>Sobre a Hardlife Store</h2><p class="sub">A central oficial de apps, jogos, livros e soluções digitais da Hardlife Tec.</p></div></div><div class="about-grid"><article class="panel"><h3>Uma loja própria, simples e oficial</h3><p>A Hardlife Store é a loja oficial da Hardlife Tec, criada para reunir apps, jogos, livros e soluções digitais em um só lugar.</p><p>Aqui você encontra projetos desenvolvidos pela Hardlife Tec, com links oficiais de download pelo GitHub Releases da loja.</p><p>A loja foi criada para facilitar o acesso aos aplicativos e novidades da marca, sempre com foco em tecnologia prática, criatividade e utilidade para a vida real.</p></article><article class="panel security-panel"><h3>Informações oficiais</h3><ul><li><strong>Empresa:</strong> Hardlife Tec</li><li><strong>Instagram:</strong> @hardlifetec</li><li><strong>Desenvolvido por:</strong> Tiago da Silva</li><li><strong>Instagram:</strong> @tiagohardlife</li><li><strong>Livros:</strong> parceria com a Livraria e Editora Uni</li></ul></article><article class="panel security-panel"><h3>Aviso de segurança</h3><p>Baixe nossos aplicativos apenas pelos canais oficiais da Hardlife Store. Os arquivos são disponibilizados pela Hardlife Tec pelo GitHub Releases da loja.</p><p>Para instalar APK fora da Play Store, o Android pode solicitar permissão para instalar apps de fonte desconhecida. Autorize somente se o download foi feito pelos canais oficiais da Hardlife Tec.</p><p>A Hardlife Store não solicita senhas bancárias, dados de cartão ou acesso às suas contas.</p></article><article class="panel"><h3>Privacidade</h3><p>A Hardlife Store funciona como uma central de divulgação e download dos produtos da Hardlife Tec. A loja não acessa dados bancários, não solicita senhas e não conecta com contas financeiras.</p><p>Alguns aplicativos podem salvar informações apenas no próprio dispositivo do usuário, conforme a proposta de cada app.</p><p>Os links de download levam ao GitHub. Confira o SHA-256 do arquivo nos detalhes do produto.</p></article></div></div></section>
   </main>
-  <footer class="footer"><div class="wrap footer-inner"><div class="footer-lines"><strong>Hardlife Store® — Apps, jogos e livros em um só lugar.</strong><span>Uma solução Hardlife Tec®.</span><span>Desenvolvido por Tiago da Silva — Instagram: @tiagohardlife</span><span>Hardlife Tec — Instagram: @hardlifetec</span><span>Livros e publicações em parceria com a Livraria e Editora Uni.</span><span>Hardlife Store® e Hardlife Tec® são marcas vinculadas à Hardlife Tec.</span><span>© 2026 Hardlife Tec. Todos os direitos reservados.</span></div><div class="store-links"><a href="#sobre">Conhecer a loja</a><button class="btn btn-ghost" id="copyLink">Copiar link</button></div></div></footer>
+  <footer class="footer">
+    <div class="wrap footer-inner compact-footer">
+      <div class="store-credit"><strong>Hardlife Store</strong> <span>© 2026 Hardlife Tec</span></div>
+      <nav aria-label="Informações da loja" class="info-links">
+        <a href="./sobre.html" target="_blank" rel="noopener noreferrer" aria-label="Sobre a loja (abre em nova guia)">Sobre a loja</a>
+        <a href="./termos-de-uso.html" target="_blank" rel="noopener noreferrer" aria-label="Termos de Uso (abre em nova guia)">Termos de Uso</a>
+        <a href="./privacidade.html" target="_blank" rel="noopener noreferrer" aria-label="Privacidade (abre em nova guia)">Privacidade</a>
+        <a href="./seguranca.html" target="_blank" rel="noopener noreferrer" aria-label="Segurança (abre em nova guia)">Segurança</a>
+      </nav>
+      <button class="btn btn-ghost" id="copyLink">Copiar link</button>
+    </div>
+  </footer>
   <div id="modalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal"><div id="modalContent"></div></div></div><div id="toast" class="toast" role="status" aria-live="polite"></div>
-  <script src="./catalog.js?v=verified1"></script>
-  <script src="./store.js?v=verified1"></script>
+  <script src="./catalog.js?v=footer2"></script>
+  <script src="./store.js?v=footer2"></script>
 </body>
 </html>

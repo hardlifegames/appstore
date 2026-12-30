@@ -101,3 +101,19 @@ test('destaques respeitam posições, preservam a ordem do catálogo e aceitam a
     assert.throws(() => Catalog.validate(data));
   }
 });
+test('rodapé abre quatro páginas próprias sem substituir o catálogo', () => {
+  const home = fs.readFileSync('index.html','utf8');
+  const footer = home.match(/<footer\b[\s\S]*?<\/footer>/)[0];
+  const workflow = fs.readFileSync('.github/workflows/validate-catalog.yml','utf8');
+  assert.doesNotMatch(home, /id="sobre"|<h3>Privacidade|<h3>Aviso de segurança/);
+  assert.doesNotMatch(footer, /<article|<p[ >]/);
+  const links = [...footer.matchAll(/<a href="\.\/([\w-]+\.html)" target="_blank" rel="noopener noreferrer"[^>]*>([^<]+)<\/a>/g)];
+  assert.deepEqual(links.map(m=>m[1]),['sobre.html','termos-de-uso.html','privacidade.html','seguranca.html']);
+  for (const [,file,title] of links) {
+    const page = fs.readFileSync(file,'utf8');
+    assert(page.includes('<h1>'+title+'</h1>'));
+    assert(page.includes('href="./index.html#catalogo"'));
+    assert(page.includes('Content-Security-Policy'));
+    assert(workflow.includes(file));
+  }
+});

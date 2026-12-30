@@ -33,7 +33,7 @@ function renderFeatured() {
       <h1>${esc(store.name || 'Hardlife Store')}</h1>
       <p>${esc(store.slogan || 'Apps, jogos e livros em um só lugar.')}</p>
       <div class="feature-actions"><a class="btn feature-cta" href="#catalogo">Explorar catálogo ↓</a>
-      <a class="btn btn-light" href="#sobre">Conhecer a loja</a></div></div>
+      <a class="btn btn-light" href="./sobre.html" target="_blank" rel="noopener noreferrer">Conhecer a loja</a></div></div>
       <div class="feature-art" aria-hidden="true">${featureIcon(store)}</div>`;
     return;
   }
