@@ -6,7 +6,7 @@ const Catalog = require('../../catalog.js');
 const fixture = () => ({
   schemaVersion:2, store:{name:'Loja'},
   products:[{id:'exemplo', name:'Exemplo', platforms:[
-    {id:'web', label:'Web', status:'available', downloadUrl:'https://example.org/app'}
+    {id:'web', label:'Web', status:'available', downloadUrl:'https://hardlifegames.github.io/app/'}
   ]}]
 });
 test('catálogo atual válido e compatível com a leitura pelo painel', () => {

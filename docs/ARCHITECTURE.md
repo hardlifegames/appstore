@@ -22,12 +22,12 @@ O painel é uma página estática e seu endereço não é uma barreira de autent
 ## Modelo de dados
 Cada produto mantém metadados comuns e uma lista `platforms`. Cada plataforma tem `id`, `label`, `format`, `status` (`planned` ou `available`), `version`, `updatedAt`, `downloadUrl`, `size` e `changelog`.
 
-Um download só aparece ativo quando o status é `available` e existe URL HTTPS válida. Não publique links de exemplo. O painel valida os dados antes do envio e o workflow sinaliza erros após o envio.
+O painel grava na main. O catálogo público só muda depois das verificações e do deploy. Uma falha não desfaz o commit. Abra o painel, corrija ou volte a plataforma para Em breve e salve novamente.
 
 ## Publicação e hospedagem
 - O painel grava os metadados no GitHub; não é necessário alterar o código do site para cadastrar novos produtos.
 - O workflow valida o catálogo a cada alteração em `store-data.json`.
-- Para publicar o site, configure GitHub Pages em **Settings → Pages → Deploy from a branch → main → /(root)**. A atualização do Pages depende dessa configuração.
+- Para publicar o site, configure GitHub Pages em **Settings → Pages → Build and deployment → Source → GitHub Actions**. O job deploy só publica o artefato criado após a validação da main. As imagens do catálogo são servidas da mesma versão do site.
 - Para cada nova versão, publique um GitHub Release com os arquivos e atualize a plataforma no painel com versão, status e URL do asset.
 
 ## Limites importantes
@@ -51,7 +51,7 @@ Um download só aparece ativo quando o status é `available` e existe URL HTTPS 
 - O painel publica com o SHA lido e só substitui o estado local depois do sucesso. Em conflito, copie o rascunho antes de recarregar.
 - O catálogo deve caber em 1.000.000 bytes. O painel, a loja e o CI usam catalog.js. IDs usam letras minúsculas, números, hífen ou sublinhado. Vídeos e downloads exigem HTTPS com nome de domínio, porta padrão e sem credenciais na URL. Verifique a origem e o arquivo de cada download antes de publicá-lo.
 - Mídia de produtos deve estar em assets/products/<id>/ no próprio repositório, via caminho relativo ou URL raw da main. Cada arquivo tem limite de 8 MiB. O painel verifica o formato, decodifica e regrava PNG, JPEG e WebP como imagens estáticas de até 32 megapixels e 8192 pixels por lado. São permitidas 20 capturas por produto. Cada upload é público imediatamente e permanece no histórico mesmo se a edição for cancelada.
-- O CI roda após cada envio à main e em pull requests. Ele confere o catálogo, os arquivos e as assinaturas de formato, executa testes locais e abre a loja e o painel em Chrome com API simulada. O Pages publica independentemente. Um erro no CI não desfaz o envio. A loja usa o catálogo básico quando a validação falha.
+- O CI roda após cada envio à main e em pull requests. Ele confere o catálogo, os arquivos e as assinaturas de formato, executa testes locais e abre a loja e o painel em Chrome com API simulada. Em caso de falha do CI, a versão anterior continua publicada. Se o navegador não conseguir ler o catálogo publicado, usa o catálogo básico local sem downloads.
 
 ## Proteção da branch
 
@@ -62,7 +62,7 @@ O arquivo docs/main-ruleset.json é um modelo para importar em Settings → Rule
 Com Node.js 22 ou superior e Google Chrome no Linux, execute na raiz do repositório completo.
 
 ```sh
-node --test .github/tests/catalog.test.js
+node --test .github/tests/*.test.js
 node .github/tests/media.js
 node .github/tests/browser.js
 ```
@@ -74,3 +74,12 @@ No painel, clique em **Organizar destaques**, escolha um produto, clique em **Ad
 O primeiro destaque abre a vitrine. O visitante escolhe outros pelos botões, pelas miniaturas, pelas setas do teclado ou deslizando no celular. A vitrine utiliza o banner, a primeira captura ou o ícone do produto. Na falta de imagens, exibe as iniciais. Sem destaques, a loja mostra uma apresentação geral.
 
 O catálogo usa a marca Destaque em status e a posição opcional featuredOrder, um inteiro positivo. Produtos marcados sem posição aparecem depois dos ordenados, na sequência do catálogo. Organizar a vitrine preserva a ordem geral, os outros selos e os dados de versão dos produtos.
+
+## Publicar downloads
+
+1. Prepare o arquivo final e assinado. A loja só aceita arquivos em versões imutáveis de [Releases da Hardlife Store](https://github.com/hardlifegames/appstore/releases). Confira a opção de imutabilidade em Settings → General → Releases antes de criar a versão. Anexe tudo em um rascunho. Após publicar uma versão imutável, não será possível substituir os arquivos. Para corrigir, publique outra tag.
+2. Para Android, obtenha a impressão SHA-256 do certificado de assinatura a partir de uma referência confiável do desenvolvedor. Confira com `apksigner verify --print-certs original.apk` em um original conhecido. Nunca envie chaves privadas ou senhas. Em Settings → Secrets and variables → Actions → Variables, crie ou atualize a variável de repositório `ANDROID_SIGNERS`. Use um objeto JSON com uma entrada por ID de produto, no formato `{"bolso-certo":"<64 caracteres hexadecimais sem separadores>"}`. Preserve as outras entradas. Uma troca de certificado exige nova aprovação. O verificador exige um único assinante. A impressão do certificado é diferente do hash do arquivo.
+3. Em Releases, copie o endereço direto no formato `https://github.com/hardlifegames/appstore/releases/download/v1.0.0/produto.apk`. Use tags e nomes simples sem espaços, pastas ou parâmetros. Formatos aceitos são APK, EXE, MSI, PDF e EPUB até 256 MiB por arquivo. Arquivos no Drive não são aceitos. Para páginas web, use ID `web` e uma URL de diretório como `https://hardlifegames.github.io/produto/` ou seu index.html. Páginas externas não recebem a verificação de arquivos.
+4. No painel, cadastre o link e selecione o arquivo original para calcular seu SHA-256 localmente. Marque Disponível e salve. Para manter um produto em preparação, use Em breve e deixe a URL vazia.
+5. Confira [Actions](https://github.com/hardlifegames/appstore/actions/workflows/validate-catalog.yml). O CI confere origem, imutabilidade, tamanho, hash no GitHub e nos bytes, assinatura Android e análise pelo ClamAV. Falhas de rede, ferramenta, base desatualizada, detecção ou divergência bloqueiam a nova publicação. A análise cobre a versão no momento da validação, sem garantia de detectar toda ameaça. Para repetir e atualizar as definições manualmente, use Run workflow na main. Sem binários, a execução automática dispensa o antivírus.
+6. O resumo de execução registra o autor da execução e commit. Para avisos, confira Settings → Notifications → Actions. O GitHub controla quem recebe notificações. Em caso de uma versão já publicada que precise ser retirada, marque a plataforma Em breve, limpe o link e acompanhe a publicação. Isso retira o botão da loja, mas o arquivo no GitHub continua sujeito às regras da própria Release.

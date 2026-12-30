@@ -10,17 +10,87 @@ permissions:
 
 jobs:
   validate:
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - name: Check site, catalog and media
+        id: catalog
         run: |
           node --check store.js
           node --check admin/admin.js
-          node --test .github/tests/catalog.test.js
+          node --test .github/tests/*.test.js
           node .github/tests/media.js
           node .github/tests/browser.js
+          echo "files=$(node .github/scripts/downloads.js --count)" >> "$GITHUB_OUTPUT"
+      - name: Prepare ClamAV and update definitions
+        if: steps.catalog.outputs.files != '0' || github.event_name == 'workflow_dispatch'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends clamav clamav-freshclam
+          sudo systemctl stop clamav-freshclam || true
+          sudo freshclam
+      - name: Select Android SDK tools
+        run: |
+          tools=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d -name '[0-9]*' | sort -V | tail -1)
+          test -x "$tools/apksigner"
+          echo "$tools" >> "$GITHUB_PATH"
+      - name: Test APK signature verifier with a disposable APK
+        run: bash .github/scripts/check-tools.sh
+      - name: Verify immutable downloads, hashes, APK signers and malware scan
+        env:
+          ANDROID_SIGNERS: ${{ vars.ANDROID_SIGNERS }}
+        run: node .github/scripts/downloads.js
+      - name: Package public files only
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        run: |
+          mkdir -p _site/admin _site/assets
+          cp index.html catalog.js store.css store.js hardlife-store-logo.png _site/
+          cp admin/index.html admin/admin.js admin/admin.css _site/admin/
+          cp -r assets/products _site/assets/
+          node .github/scripts/public-catalog.js
+          echo "Catálogo validado em $GITHUB_SHA por $GITHUB_ACTOR." >> "$GITHUB_STEP_SUMMARY"
+          echo "Arquivos de distribuição conferidos: ${{ steps.catalog.outputs.files }}" >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload validated site
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: _site
+      - name: Report failed validation
+        if: failure()
+        run: echo "::error::Publicação bloqueada. Consulte a etapa com falha e corrija a versão na main."
+
+  deploy:
+    needs: validate
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    concurrency:
+      group: hardlife-pages
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Skip superseded commits
+        id: current
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          latest=$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)
+          if [ "$GITHUB_SHA" = "$latest" ]; then
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Já existe uma alteração mais recente na main." >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Publish validated version
+        if: steps.current.outputs.publish == 'true'
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5

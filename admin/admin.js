@@ -131,8 +131,43 @@ function encode(s){const a=new TextEncoder().encode(s);let b='';for(let i=0;i<a.
 function renderList(){renderFeatureSummary();const root=$('products');root.replaceChildren();data.products.forEach((p,i)=>{const b=document.createElement('button');b.className='product secondary';const left=document.createElement('span');left.textContent=p.name+(Catalog.isFeatured(p)?' ★':'');const small=document.createElement('small');small.textContent=p.id+' · '+(p.category||'Sem categoria');left.append(small);const right=document.createElement('span');right.textContent='Editar →';b.append(left,right);b.onclick=()=>edit(i);root.append(b)})}
 function edit(i){closeEditor();selected=i;const p=i<0?{id:'',type:'app',name:'',category:'',slogan:'',shortDescription:'',fullDescription:'',version:'1.0.0',developer:'Hardlife Tec',size:'',tags:[],features:[],platforms:[],screenshots:[],changelog:[],status:['Em breve']}:structuredClone(data.products[i]);$('featured').checked=Catalog.isFeatured(p);$('heading').textContent=i<0?'Novo produto':'Editar: '+p.name;$('editor').classList.remove('hidden');$('remove').classList.toggle('hidden',i<0);['id','type','name','category','slogan','shortDescription','fullDescription','version','developer','size'].forEach(k=>$(k).value=p[k]||'');$('tags').value=(p.tags||[]).join(', ');$('features').value=(p.features||[]).join('\n');$('logo').value=p.logo||'';$('banner').value=p.banner||'';$('screenshots').value=(p.screenshots||[]).join('\n');$('videoUrl').value=p.videoUrl||'';previewMedia();drawPlatforms(p.platforms||[]);$('editor').scrollIntoView({behavior:'smooth'})}
 function drawPlatforms(items){const root=$('platforms');root.replaceChildren();items.forEach((p,i)=>{const box=document.createElement('div');box.className='platform';const top=document.createElement('div');top.className='row';const title=document.createElement('b');title.textContent=p.label||('Plataforma '+(i+1));const del=document.createElement('button');del.className='danger';del.textContent='Remover';del.onclick=()=>box.remove();top.append(title,del);box.append(top);
-const fields=[['id','Identificador'],['label','Nome'],['format','Formato'],['status','Status'],['version','Versão'],['size','Tamanho'],['downloadUrl','URL HTTPS do download / app web'],['changelog','Notas da versão (uma por linha)']];
-fields.forEach(([k,label])=>{const wrap=document.createElement('div');const l=document.createElement('label');l.textContent=label;let el;if(k==='status'){el=document.createElement('select');[['planned','Em breve'],['available','Disponível']].forEach(([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=t;el.append(o)})}else if(k==='changelog'){el=document.createElement('textarea')}else{el=document.createElement('input')}el.dataset.key=k;el.value=k==='changelog'?(p[k]||[]).join('\n'):(p[k]||'');wrap.append(l,el);box.append(wrap);if(k==='label')el.oninput=()=>title.textContent=el.value||'Plataforma'});root.append(box)})}
+const fields=[['id','Identificador'],['label','Nome'],['format','Formato'],['status','Status'],['version','Versão'],['size','Tamanho'],['downloadUrl','URL HTTPS do download / app web'],['sha256','SHA-256 do arquivo original (exceto web)'],['changelog','Notas da versão (uma por linha)']];
+fields.forEach(([k,label])=>{const wrap=document.createElement('div');const l=document.createElement('label');l.textContent=label;let el;if(k==='status'){el=document.createElement('select');[['planned','Em breve'],['available','Disponível']].forEach(([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=t;el.append(o)})}else if(k==='changelog'){el=document.createElement('textarea')}else{el=document.createElement('input')}el.dataset.key=k;el.value=k==='changelog'?(p[k]||[]).join('\n'):(p[k]||'');el.id = 'platform-' + crypto.randomUUID();
+l.htmlFor = el.id;
+wrap.append(l,el);
+if (k === 'sha256') {
+  el.maxLength = 64;
+  el.spellcheck = false;
+  const picker = document.createElement('input');
+  picker.type = 'file';
+  picker.accept = '.apk,.exe,.msi,.pdf,.epub';
+  picker.id = 'file-' + el.id;
+  const caption = document.createElement('label');
+  caption.htmlFor = picker.id;
+  caption.textContent = 'Calcular pelo arquivo local (sem enviar)';
+  const result = document.createElement('small');
+  result.setAttribute('role','status');
+  picker.onchange = async () => {
+    const file = picker.files[0];
+    if (!file) return;
+    el.value = '';
+    picker.disabled = true;
+    try {
+      if (!file.size || file.size > 256 * 1024 * 1024) throw Error();
+      result.textContent = 'Calculando…';
+      const hash = await crypto.subtle.digest('SHA-256', await file.arrayBuffer());
+      el.value = Array.from(new Uint8Array(hash), b => b.toString(16).padStart(2,'0')).join('');
+      result.textContent = 'SHA-256 calculado para ' + file.name;
+    } catch {
+      result.textContent = 'Confira o arquivo (até 256 MiB) ou informe o SHA-256 manualmente.';
+    } finally {
+      picker.disabled = false;
+      picker.value = '';
+    }
+  };
+  wrap.append(caption,picker,result);
+}
+box.append(wrap);if(k==='label')el.oninput=()=>title.textContent=el.value||'Plataforma'});root.append(box)})}
 function getPlatforms(){return [...$('platforms').children].map(box=>{const p={};box.querySelectorAll('[data-key]').forEach(el=>p[el.dataset.key]=el.dataset.key==='changelog'?el.value.split('\n').map(x=>x.trim()).filter(Boolean):el.value.trim());p.changelog=p.changelog||[];p.updatedAt=new Date().toISOString().slice(0,10);return p})}
 function previewMedia(){[['logo','logoPreview'],['banner','bannerPreview']].forEach(([field,target])=>{$(target).textContent=$(field).value?'Imagem definida: '+$(field).value:'Nenhuma imagem enviada.'});const urls=$('screenshots').value.split('\n').map(x=>x.trim()).filter(Boolean);$('screenshotsPreview').textContent=urls.length+' imagem(ns) na galeria.'}
 function collect(){const old=selected>=0?data.products[selected]:{};const p={...old};['id','type','name','category','slogan','shortDescription','fullDescription','version','developer','size'].forEach(k=>p[k]=$(k).value.trim());p.tags=$('tags').value.split(',').map(x=>x.trim()).filter(Boolean);p.features=$('features').value.split('\n').map(x=>x.trim()).filter(Boolean);p.logo=$('logo').value.trim();p.banner=$('banner').value.trim();p.screenshots=$('screenshots').value.split('\n').map(x=>x.trim()).filter(Boolean);p.videoUrl=$('videoUrl').value.trim();p.platforms=getPlatforms();p.updatedAt=new Date().toISOString().slice(0,10);p.status=(old.status||[]).filter(s=>!['Disponível','Em breve'].includes(s));p.status.push(p.platforms.some(x=>x.status==='available')?'Disponível':'Em breve');p.screenshots=p.screenshots||[];p.changelog=p.changelog||[];updateFeatured(p,$('featured').checked);return p}
@@ -301,7 +336,7 @@ async function writeCatalog(active, next, message) {
   data = next;
   if (selected >= 0) $('featured').checked = Catalog.isFeatured(data.products[selected]);
   renderList();
-  notice('msg', 'Publicado na main. Commit ' + result.commit.sha.slice(0, 7) + '. Confira a validação no GitHub Actions.');
+  notice('msg', 'Salvo na main. Commit ' + result.commit.sha.slice(0, 7) + '. A loja só muda após a aprovação no GitHub Actions.');
   $('msg').scrollIntoView({block:'center'});
 }
 function report(message) {

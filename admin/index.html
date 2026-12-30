@@ -2,11 +2,11 @@
 <html lang="pt-BR"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src https://api.github.com/repos/hardlifegames/appstore/contents/; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'">
   <meta name="referrer" content="no-referrer">
   <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Admin | Hardlife Store</title>
-<link rel="stylesheet" href="./admin.css?v=showcase1"></head><body><main class="wrap">
+<link rel="stylesheet" href="./admin.css?v=verified1"></head><body><main class="wrap">
 <header class="head"><div><b>Hardlife Store</b><div class="muted">Painel administrativo · GitHub</div></div><a class="btn secondary" href="../index.html">← Loja pública</a></header>
 <section class="panel" id="login"><h1>Acesso administrativo</h1><p class="muted">Informe um Fine-grained Personal Access Token limitado ao repositório hardlifegames/appstore, com permissão Contents: Read and write. O painel guarda o token apenas na memória desta aba. Após 15 minutos de inatividade, a sessão termina e as alterações não publicadas são descartadas.</p><label for="token">Token do GitHub</label><div class="token"><input id="token" disabled spellcheck="false" type="password" autocomplete="off" placeholder="github_pat_..."><button id="connect" disabled>Conectar</button></div><p class="hint">GitHub → Settings → Developer settings → Fine-grained personal access tokens. Restrinja o token a este repositório. Use somente um token de acesso refinado com prazo curto.</p><div id="loginMsg" role="status" class="status hidden"></div></section>
 <div id="app" class="hidden">
-<section class="panel"><div class="row"><div><h1>Produtos</h1><p class="muted">Cadastre ou edite produtos. As mudanças são publicadas em main.</p></div><div class="row"><button class="secondary" id="reload">Recarregar</button><button class="secondary" id="logout">Sair</button></div></div><div id="msg" role="status" class="status hidden"></div><section class="featured-panel">
+<section class="panel"><div class="row"><div><h1>Produtos</h1><p class="muted">Cadastre ou edite produtos. As alterações são salvas na main e aguardam validação antes de aparecer na loja. <a href="https://github.com/hardlifegames/appstore/actions" target="_blank" rel="noopener noreferrer">Acompanhar publicação ↗</a></p></div><div class="row"><button class="secondary" id="reload">Recarregar</button><button class="secondary" id="logout">Sair</button></div></div><div id="msg" role="status" class="status hidden"></div><section class="featured-panel">
   <div class="row"><h2>Destaques do início</h2><button id="manageFeatures">Organizar destaques</button></div>
   <p id="featureSummary"></p>
 </section>
@@ -38,9 +38,9 @@
 </div><p class="hint" id="mediaMsg" role="status"></p></section>
 <div class="row" id="platformHeader"><h2>Plataformas e versões</h2><button class="secondary" id="addPlatform">＋ Plataforma</button></div><div id="platforms"></div>
 <div class="row"><button id="save">Publicar no catálogo</button><button class="secondary" id="cancel">Cancelar</button></div>
-<p class="hint">Envie primeiro o APK/EXE/MSI em GitHub Releases e informe aqui a URL HTTPS do asset. Este painel gerencia os dados e links, não faz upload dos binários.</p>
+<p class="hint">Para liberar um download, use o link direto de um arquivo de até 256 MiB em uma versão imutável do GitHub Releases de hardlifegames/appstore. Selecione o original para calcular seu SHA-256. Para APK, cadastre antes a impressão digital do certificado nas configurações do repositório. Para web, use uma página em hardlifegames.github.io com identificador web. <a href="https://github.com/hardlifegames/appstore/blob/main/docs/ARCHITECTURE.md#publicar-downloads" target="_blank" rel="noopener noreferrer">Guia de publicação ↗</a></p>
 </div></section>
 <section class="panel"><h2>Fluxo de publicação</h2><ol class="muted"><li>Edite o produto e publique.</li><li>O painel atualiza store-data.json diretamente no GitHub.</li><li>O GitHub Actions verifica o catálogo depois do envio. O Pages publica de forma independente.</li><li>Com GitHub Pages configurado para publicar main /(root), a loja recebe o catálogo atualizado.</li></ol><p class="hint">O endereço do painel não é uma barreira de autenticação; a permissão real é controlada pelo GitHub. Use token restrito a este repositório e revogue-o quando não precisar mais.</p></section>
 </div><p class="hint">Hardlife Tec · Não armazena credenciais no navegador.</p></main>
-<script src="../catalog.js?v=showcase1"></script>
-  <script src="./admin.js?v=showcase1"></script></body></html>
+<script src="../catalog.js?v=verified1"></script>
+  <script src="./admin.js?v=verified1"></script></body></html>

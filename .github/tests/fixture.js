@@ -85,7 +85,7 @@
         $('msg').textContent.includes(message), 'Operação do painel: ' + id);
     };
     const saveAndReopen = async version => {
-      await clickAndWait('save', 'Publicado');
+      await clickAndWait('save', 'Salvo na main');
       const products = readStored().products;
       check(products.length === before.length + 1, 'Um único cadastro novo');
       check(JSON.stringify(products.slice(0, -1)) === JSON.stringify(before), 'Produtos anteriores intactos');
@@ -118,11 +118,23 @@
     $('shortDescription').value = 'Atualização de teste';
     field('status').value = 'available';
     field('downloadUrl').value = 'https://example.org/app-1.1.0.apk';
+    $('save').click();
+    await until(() => $('msg').textContent.includes('Origem'), 'Recusa de download externo');
+    check(writes === initialWrites + 1, 'Origem recusada antes de gravar');
+    const release = 'https://github.com/hardlifegames/appstore/releases/download/v1/app-1.1.0.apk';
+    field('downloadUrl').value = release;
+    const picker = $('platforms').querySelector('input[type=file]');
+    const files = new DataTransfer();
+    files.items.add(new File(['abc'], 'demo.apk'));
+    picker.files = files.files;
+    picker.dispatchEvent(new Event('change'));
+    const digest = 'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad';
+    await until(() => field('sha256').value === digest, 'Cálculo local de SHA-256');
     field('changelog').value = 'Melhorias na edição';
     await saveAndReopen('1.1.0');
     check(writes === initialWrites + 2, 'Uma gravação por operação');
     check($('shortDescription').value === 'Atualização de teste' && field('changelog').value === 'Melhorias na edição', 'Detalhes da atualização');
-    check(field('status').value === 'available' && field('downloadUrl').value === 'https://example.org/app-1.1.0.apk' &&
+    check(field('status').value === 'available' && field('downloadUrl').value === release && field('sha256').value === digest &&
       readStored().products.at(-1).status.includes('Disponível'), 'Download disponível após atualização');
   }
   async function manageHighlights() {
@@ -185,7 +197,7 @@
     check($('name').value === 'Rascunho' && $('products').textContent.includes('Jogo'), 'Preservação do rascunho');
     mode = 'ok';
     $('save').click();
-    await until(() => $('msg').textContent.includes('Publicado'), 'Publicação simulada');
+    await until(() => $('msg').textContent.includes('Salvo na main'), 'Publicação simulada');
     const body = JSON.parse(requests.at(-1).options.body);
     check(body.sha === 'original' && body.branch === 'main', 'Versão base');
     check(readStored().products[0].status.includes('Destaque'), 'Preservação do destaque');

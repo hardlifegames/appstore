@@ -23,6 +23,25 @@ const Catalog = (() => {
     } catch { return false; }
   }
 
+  const releaseBase = 'https://github.com/hardlifegames/appstore/releases/download/';
+  const sha256 = value => typeof value === 'string' && /^[a-f0-9]{64}$/i.test(value);
+  function source(x) {
+    const url = x.downloadUrl;
+    if (!https(url) || new URL(url).href !== url) return null;
+    if (x.id === 'web') {
+      return /^https:\/\/hardlifegames\.github\.io\/(?:[a-z0-9_-]+\/)*(?:index\.html)?$/i.test(url)
+        ? {kind:'web'} : null;
+    }
+    if (!url.startsWith(releaseBase)) return null;
+    const parts = /^([a-zA-Z0-9][a-zA-Z0-9._+-]{0,127})\/([a-zA-Z0-9][a-zA-Z0-9._+-]{0,179}\.(apk|exe|msi|pdf|epub))$/i.exec(url.slice(releaseBase.length));
+    if (!parts) return null;
+    const [, tag, name, ext] = parts;
+    const kind = ext.toLowerCase();
+    if (x.id === 'android' && kind !== 'apk') return null;
+    if (x.id === 'windows' && !['exe','msi'].includes(kind)) return null;
+    return {tag, name, kind};
+  }
+
   function mediaPath(value) {
     if (typeof value !== 'string') return null;
     const path = value.startsWith(raw) ? value.slice(raw.length) : value.replace(/^\.\//, '');
@@ -86,14 +105,17 @@ const Catalog = (() => {
         unique(platforms, x.id);
         fields(x, ['format','version','size','updatedAt'], ['changelog']);
         check(['planned','available'].includes(x.status), 'Status de plataforma inválido.');
-        check((x.status === 'planned' && optional(x.downloadUrl)) ||
-          (https(x.downloadUrl) && !/link-aqui|em-breve/i.test(x.downloadUrl)),
-          'Verifique a URL HTTPS de ' + p.id + ' (' + x.label + ').');
+        if (x.status === 'planned' && optional(x.downloadUrl)) continue;
+        const file = source(x);
+        check(file, 'Origem ou formato inválido para ' + p.id + '. Use um arquivo de Releases da loja ou uma página web oficial.');
+        if (file.kind !== 'web' && x.status === 'available') {
+          check(sha256(x.sha256), 'Informe o SHA-256 do arquivo (64 dígitos hexadecimais) para ' + p.id + '.');
+        }
       }
     }
     return data;
   }
 
-  return Object.freeze({ validate, isFeatured, featured, mediaPath, https, imageType, idPattern, maxBytes, maxCatalog, maxScreens });
+  return Object.freeze({ validate, source, isFeatured, featured, mediaPath, https, imageType, idPattern, maxBytes, maxCatalog, maxScreens });
 })();
 if (typeof module !== 'undefined') module.exports = Catalog;
